@@ -1,15 +1,85 @@
-# AWS IAM — Hands-on Practical Implementation
+<div align="center">
 
-**Module:** AWS Identity and Access Management  
-**Course:** AWS Cloud Engineering & DevOps  
-**Days:** Day 2 & Day 3  
-**Environment:** Ubuntu, AWS CLI, AWS Management Console  
-**AWS Region:** ap-southeast-2 (Sydney)  
-**Status:** Core practical completed
+<img src="https://raw.githubusercontent.com/tandpfun/skill-icons/main/icons/AWS-Dark.svg" width="100" alt="AWS logo" />
+
+# 🔐 AWS IAM — Hands-on Practical Implementation
+
+### AWS Cloud Engineering & DevOps | Day 02 & Day 03
+
+![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
+![IAM](https://img.shields.io/badge/IAM-Security-DD344C?style=for-the-badge)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
+![CLI](https://img.shields.io/badge/AWS_CLI-FF9900?style=for-the-badge)
+
+![Practical](https://img.shields.io/badge/Core_Lab-Completed-success)
+![Tests](https://img.shields.io/badge/Live_S3_Tests-5%2F5-success)
+![Advanced](https://img.shields.io/badge/Advanced_Labs-Pending-yellow)
+
+**Least-privilege S3 access • Temporary credentials • Live permission testing**
+
+[📑 Contents](#contents) · [🧪 Live tests](#section-18) · [🧹 Cleanup](#section-20) · [📋 Checklist](#section-25)
+
+</div>
 
 ---
 
-# 1. Practical Objectives
+## 🎯 Lab overview
+
+| Attribute | Details |
+|:---|:---|
+| Module | AWS Identity and Access Management |
+| Course | AWS Cloud Engineering & DevOps |
+| Days | 02 & 03 |
+| Environment | Ubuntu, AWS CLI, AWS Management Console |
+| Region | `ap-southeast-2` (Sydney) |
+| Core deliverable | Least-privilege S3 access using IAM roles and STS |
+| Live permission tests | **5/5 passed** |
+| Remaining lab resources | **0 (reported)** |
+
+> [!IMPORTANT]
+> Core practical completed. Group creation was blocked by an SCP; prefix and IP conditions were simulated only. Advanced labs remain pending. Results below are the recorded lab observations, not a fresh AWS verification.
+
+<a id="contents"></a>
+
+## 📑 Table of contents
+
+| No. | Section | Status |
+|:---:|:---|:---:|
+| 01 | [Practical Objectives](#section-01) | 📘 Reference |
+| 02 | [Overall Practical Workflow](#section-02) | 📘 Reference |
+| 03 | [Practical 01 — Verify AWS Authentication](#section-03) | 🟢 Completed |
+| 04 | [Practical 02 — Explore Existing IAM Resources](#section-04) | 🟢 Completed |
+| 05 | [Practical 03 — Diagnose SCP AccessDenied](#section-05) | 🔴 Blocked / adapted |
+| 06 | [Practical 04 — Create a Least-Privilege IAM Policy](#section-06) | 🟢 Completed |
+| 07 | [Practical 05 — IAM Policy Simulator](#section-07) | 🟡 Simulation |
+| 08 | [Practical 06 — S3 GetObject vs ListBucket](#section-08) | 🟢 Completed |
+| 09 | [Practical 07 — Prefix-Based IAM Policy Conditions](#section-09) | 🟡 Simulation |
+| 10 | [Practical 08 — IP-Based Access Control](#section-10) | 🟡 Simulation |
+| 11 | [Practical 09 — Explicit Deny Overrides Allow](#section-11) | 🟡 Simulation |
+| 12 | [Practical 10 — Create a Restricted IAM Role](#section-12) | 🟢 Completed |
+| 13 | [Practical 11 — AWS STS AssumeRole](#section-13) | 🟢 Completed |
+| 14 | [Practical 12 — Activate Temporary Credentials](#section-14) | 🟢 Completed |
+| 15 | [Practical 13 — Test Unauthorized AWS Operations](#section-15) | 🟢 Completed |
+| 16 | [Practical 14 — Create an Actual S3 Test Environment](#section-16) | 🟢 Completed |
+| 17 | [Practical 15 — IAM Policy Versioning](#section-17) | 🟢 Completed |
+| 18 | [Practical 16 — Live S3 Permission Enforcement](#section-18) | 🟢 Completed |
+| 19 | [Final Implemented Architecture](#section-19) | 🟢 Completed |
+| 20 | [Practical 17 — Resource Cleanup](#section-20) | 🟢 Completed |
+| 21 | [Errors Encountered and Troubleshooting](#section-21) | 📘 Reference |
+| 22 | [Important AWS CLI Commands — Quick Revision](#section-22) | 📘 Reference |
+| 23 | [Practical Files Created](#section-23) | 📘 Reference |
+| 24 | [Cost and Security Considerations](#section-24) | 📘 Reference |
+| 25 | [Practical Completion Checklist](#section-25) | ⏳ Mixed |
+| 26 | [Final Learning Outcome](#section-26) | 📘 Reference |
+
+🟢 Completed · 🟡 Simulator only · 🔴 Blocked / adapted · ⏳ Pending or mixed · 📘 Reference
+
+
+---
+
+<a id="section-01"></a>
+
+## 01. Practical Objectives
 
 The objective of this practical is to understand how AWS manages identities, permissions and secure access to cloud resources by implementing IAM concepts in a real AWS environment.
 
@@ -32,106 +102,60 @@ The objective of this practical is to understand how AWS manages identities, per
 - Verify authorized and unauthorized access.
 - Safely clean up AWS resources.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 2. Overall Practical Workflow
+<a id="section-02"></a>
 
-```text
-START
-  |
-  v
-Verify AWS CLI Authentication
-  |
-  v
-Explore IAM Users, Groups and Roles
-  |
-  v
-Inspect Administrator Permissions
-  |
-  v
-Attempt IAM Group Creation
-  |
-  v
-AccessDenied due to SCP
-  |
-  v
-Understand Organization Restrictions
-  |
-  v
-Create Custom IAM Policy
-  |
-  v
-Test Policy using IAM Simulator
-  |
-  +--> Action-based Permissions
-  |
-  +--> Resource-based Permissions
-  |
-  +--> Prefix-based Conditions
-  |
-  +--> IP-based Conditions
-  |
-  +--> Explicit Deny
-  |
-  v
-Create Restricted IAM Role
-  |
-  v
-Configure Trust and Permission Policies
-  |
-  v
-Assume Role using AWS STS
-  |
-  v
-Activate Temporary Credentials
-  |
-  v
-Test Unauthorized AWS Operations
-  |
-  v
-Restore Administrator Session
-  |
-  v
-Create Actual S3 Bucket
-  |
-  v
-Upload Sample Objects
-  |
-  v
-Update IAM Policy Version
-  |
-  v
-Assume Restricted Role Again
-  |
-  v
-Perform Live S3 Permission Tests
-  |
-  v
-Restore Administrator Session
-  |
-  v
-Delete and Verify Lab Resources
-  |
-  v
-END
+## 02. Overall Practical Workflow
+
+```mermaid
+flowchart TD
+ A[Verify CLI identity] --> B[Explore IAM and administrator policy]
+ B --> C[Attempt group creation]
+ C --> D[SCP explicit deny]
+ D --> E[Create least-privilege policy]
+ E --> F[Policy Simulator]
+ F --> G[Action, resource, prefix, IP and deny tests]
+ G --> H[Create restricted role and trust policy]
+ H --> I[Assume role with STS and activate credentials]
+ I --> J[Test unauthorized operations]
+ J --> K[Restore administrator and create S3 bucket]
+ K --> L[Upload samples and update policy version]
+ L --> M[Assume restricted role and run live S3 tests]
+ M --> N[Restore administrator and clean up]
+ N --> O[Verify removal]
+ classDef blocked fill:#a61b29,color:#fff,stroke:#a61b29
+ classDef success fill:#237a45,color:#fff,stroke:#237a45
+ class D blocked
+ class O success
 ```
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 3. Practical 01 — Verify AWS Authentication
+<a id="section-03"></a>
 
-## Objective
+## 03. Practical 01 — Verify AWS Authentication
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Identify which AWS identity is currently being used by the AWS CLI.
 
-## Steps
+### 🔹 Steps
 
 1. Open the Ubuntu terminal.
 2. Verify that AWS CLI is installed.
 3. Retrieve the currently authenticated AWS identity.
 4. Identify whether the credentials belong to an IAM user or an assumed role.
 
-## Important commands
+### ⌨️ Important commands
 
 ```bash
 aws --version
@@ -139,7 +163,7 @@ aws --version
 aws sts get-caller-identity
 ```
 
-## Observed result
+### 📋 Observed result
 
 ```text
 Account: <ACCOUNT_ID>
@@ -149,7 +173,7 @@ arn:aws:sts::<ACCOUNT_ID>:assumed-role/
 AccountFullAccessRole/<SESSION_ID>
 ```
 
-## Understanding the result
+### 🔹 Understanding the result
 
 - The CLI is successfully authenticated.
 - The current identity is an assumed IAM role.
@@ -157,7 +181,7 @@ AccountFullAccessRole/<SESSION_ID>
 - The session uses temporary credentials.
 - The CLI is not directly operating as the root user or a conventional IAM user.
 
-## Flow diagram
+### 🔹 Flow diagram
 
 ```text
 Ubuntu Terminal
@@ -175,19 +199,26 @@ Authenticated AWS Identity
 AccountFullAccessRole
 ```
 
-## Learning outcome
+### 💡 Learning outcome
 
 Before creating or modifying AWS resources, always verify the current identity using `aws sts get-caller-identity`.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 4. Practical 02 — Explore Existing IAM Resources
+<a id="section-04"></a>
 
-## Objective
+## 04. Practical 02 — Explore Existing IAM Resources
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Understand the IAM resources available in the AWS account.
 
-## Important commands
+### ⌨️ Important commands
 
 ```bash
 aws iam list-users
@@ -197,23 +228,23 @@ aws iam list-groups
 aws iam list-roles
 ```
 
-## Observations
+### 🔹 Observations
 
-| IAM resource | Observed result |
-|---|---|
-| IAM users | No users listed |
-| IAM groups | No groups listed |
-| IAM roles | Existing managed roles available |
-| Current role | AccountFullAccessRole |
+| **IAM resource** | **Observed result**              |
+| ---------------- | -------------------------------- |
+| IAM users        | No users listed                  |
+| IAM groups       | No groups listed                 |
+| IAM roles        | Existing managed roles available |
+| Current role     | AccountFullAccessRole            |
 
-## Inspect administrator permissions
+### 🔹 Inspect administrator permissions
 
 ```bash
 aws iam list-attached-role-policies \
   --role-name AccountFullAccessRole
 ```
 
-## Observed policy
+### 🔹 Observed policy
 
 ```text
 AdministratorAccess
@@ -223,7 +254,7 @@ AdministratorAccess is an AWS-managed policy that broadly grants AWS permissions
 
 However, its permissions can still be restricted by other applicable controls, including Service Control Policies.
 
-## Inspect role configuration
+### 🔹 Inspect role configuration
 
 ```bash
 aws iam get-role \
@@ -238,7 +269,7 @@ The role information includes:
 - Trust policy
 - Session duration configuration
 
-## Architecture
+### 🏗️ Architecture
 
 ```text
 AWS Account
@@ -257,26 +288,36 @@ AWS Account
                 AdministratorAccess
 ```
 
-## Learning outcome
+### 💡 Learning outcome
 
 An AWS account can operate using temporary role-based identities without requiring conventional IAM users.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 5. Practical 03 — Diagnose SCP AccessDenied
+<a id="section-05"></a>
 
-## Objective
+## 05. Practical 03 — Diagnose SCP AccessDenied
+
+**Lab status:** 🔴 Blocked / adapted
+
+> [!WARNING]
+> Do not modify or bypass the organization SCP to complete this exercise.
+
+### 🎯 Objective
 
 Understand why administrator permissions do not always allow every AWS operation.
 
-## Attempt to create an IAM group
+### 🔹 Attempt to create an IAM group
 
 ```bash
 aws iam create-group \
   --group-name developers
 ```
 
-## Observed result
+### 📋 Observed result
 
 ```text
 AccessDenied
@@ -287,7 +328,7 @@ Service Control Policy (SCP)
 
 Although the current role had AdministratorAccess, AWS rejected the operation.
 
-## Investigation
+### 🔹 Investigation
 
 ```bash
 aws organizations describe-organization
@@ -299,33 +340,24 @@ The result confirmed that:
 - The organization uses the ALL feature set.
 - Service Control Policies are enabled.
 
-## What happened?
+### 🔹 What happened?
 
-```text
-AWS CLI Request
-       |
-       v
-iam:CreateGroup
-       |
-       v
-AdministratorAccess Policy
-       |
-       | ALLOW
-       v
-Organization SCP
-       |
-       | EXPLICIT DENY
-       v
-    AccessDenied
+```mermaid
+flowchart TD
+ A[CLI request: iam:CreateGroup] --> B[AdministratorAccess: Allow]
+ B --> C[Organization SCP: Explicit deny]
+ C --> D[AccessDenied]
+ classDef blocked fill:#a61b29,color:#fff
+ class C,D blocked
 ```
 
-## Important concept
+### 🔹 Important concept
 
 AdministratorAccess does not override an applicable explicit deny.
 
 An SCP defines permission guardrails for applicable identities in organization member accounts. It does not independently grant permissions.
 
-## Solution adopted
+### 🔹 Solution adopted
 
 Instead of modifying organization settings or attempting to bypass the SCP:
 
@@ -335,19 +367,26 @@ Instead of modifying organization settings or attempting to bypass the SCP:
 4. Create a restricted IAM role.
 5. Use AWS STS to test the restricted permissions.
 
-## Learning outcome
+### 💡 Learning outcome
 
 Cloud engineers must investigate all applicable permission controls when troubleshooting AccessDenied errors.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 6. Practical 04 — Create a Least-Privilege IAM Policy
+<a id="section-06"></a>
 
-## Objective
+## 06. Practical 04 — Create a Least-Privilege IAM Policy
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Create a custom IAM policy that allows reading objects only from a particular S3 prefix.
 
-## Requirement
+### 🔹 Requirement
 
 Assume a company stores reports and confidential employee files in an S3 bucket.
 
@@ -365,7 +404,7 @@ example-learning-bucket
 
 A developer should be allowed to read reports but should not be allowed to read private employee files, upload objects or delete objects.
 
-## Step 1 — Create the JSON policy
+### 🔹 Step 1 — Create the JSON policy
 
 File: `s3-read-policy.json`
 
@@ -382,18 +421,18 @@ File: `s3-read-policy.json`
 }
 ```
 
-## Understanding the policy
+### 🔹 Understanding the policy
 
-| Element | Purpose |
-|---|---|
-| Version | IAM policy language version |
-| Statement | Contains permission rules |
-| Effect | Allow or Deny |
-| Action | AWS operation being controlled |
-| Resource | AWS resource affected by the rule |
-| Wildcard (*) | Matches objects under the specified prefix |
+| **Element**   | **Purpose**                                |
+| ------------- | ------------------------------------------ |
+| Version       | IAM policy language version                |
+| Statement     | Contains permission rules                  |
+| Effect        | Allow or Deny                              |
+| Action        | AWS operation being controlled             |
+| Resource      | AWS resource affected by the rule          |
+| Wildcard (\*) | Matches objects under the specified prefix |
 
-## Step 2 — Create the customer-managed policy
+### 🔹 Step 2 — Create the customer-managed policy
 
 ```bash
 aws iam create-policy \
@@ -401,14 +440,14 @@ aws iam create-policy \
   --policy-document file://s3-read-policy.json
 ```
 
-## Observed result
+### 📋 Observed result
 
 - Policy successfully created.
 - Initial policy version: v1.
 - Policy attachment count: 0.
 - Policy initially existed independently of any IAM identity.
 
-## Permission architecture
+### 🔹 Permission architecture
 
 ```text
 Customer-Managed IAM Policy
@@ -426,21 +465,28 @@ Customer-Managed IAM Policy
    ALLOW          DENY
 ```
 
-## Learning outcome
+### 💡 Learning outcome
 
 Least privilege means granting only the permissions required to perform a particular task.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 7. Practical 05 — IAM Policy Simulator
+<a id="section-07"></a>
 
-## Objective
+## 07. Practical 05 — IAM Policy Simulator
+
+**Lab status:** 🟡 Simulation
+
+### 🎯 Objective
 
 Test IAM permissions before applying them to actual AWS resources.
 
 The IAM Policy Simulator allows us to evaluate permission policies without performing the corresponding resource operations.
 
-## Important command
+### 🔹 Important command
 
 ```bash
 aws iam simulate-custom-policy \
@@ -452,7 +498,7 @@ aws iam simulate-custom-policy \
   --output table
 ```
 
-## Simulation workflow
+### 🔹 Simulation workflow
 
 ```text
 Local IAM JSON Policy
@@ -478,17 +524,17 @@ Permission Decision
          Deny     Deny
 ```
 
-## Test cases performed
+### 🔹 Test cases performed
 
-| Action | Resource | Actual result |
-|---|---|---|
-| GetObject | reports/report1.pdf | allowed |
-| GetObject | private/employee.csv | implicitDeny |
-| PutObject | reports/report1.pdf | implicitDeny |
-| DeleteObject | reports/report1.pdf | implicitDeny |
-| ListBucket | Bucket ARN | implicitDeny |
+| **Action**   | **Resource**         | **Actual result** |
+| ------------ | -------------------- | ----------------- |
+| GetObject    | reports/report1.pdf  | allowed           |
+| GetObject    | private/employee.csv | implicitDeny      |
+| PutObject    | reports/report1.pdf  | implicitDeny      |
+| DeleteObject | reports/report1.pdf  | implicitDeny      |
+| ListBucket   | Bucket ARN           | implicitDeny      |
 
-## Troubleshooting encountered
+### 🔹 Troubleshooting encountered
 
 Initially, passing the JSON file directly using the `file://` form produced an InvalidInput error in this lab.
 
@@ -500,21 +546,28 @@ The working approach was to pass the JSON content using:
 
 A later simulation involving multiple resource ARNs also returned an unexpected aggregate result. Testing each resource separately produced the expected individual decisions.
 
-## Learning outcome
+### 💡 Learning outcome
 
 Policy simulation helps identify permission problems before deploying policies.
 
 However, simulator results do not guarantee identical live behavior because other applicable policies and request context may affect actual authorization.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 8. Practical 06 — S3 GetObject vs ListBucket
+<a id="section-08"></a>
 
-## Objective
+## 08. Practical 06 — S3 GetObject vs ListBucket
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Understand why permission to read an S3 object does not automatically allow listing bucket contents.
 
-## Resource distinction
+### 🔹 Resource distinction
 
 ```text
 S3 Bucket
@@ -534,14 +587,14 @@ Object-level permission:
 s3:GetObject
 ```
 
-## ARN differences
+### 🔹 ARN differences
 
-| Permission | Resource ARN |
-|---|---|
-| s3:ListBucket | arn:aws:s3:::example-learning-bucket |
-| s3:GetObject | arn:aws:s3:::example-learning-bucket/reports/* |
+| **Permission** | **Resource ARN**                                |
+| -------------- | ----------------------------------------------- |
+| s3:ListBucket  | arn:aws:s3:::example-learning-bucket            |
+| s3:GetObject   | arn:aws:s3:::example-learning-bucket/reports/\* |
 
-## Observations
+### 🔹 Observations
 
 - GetObject allows reading a known object when its ARN is authorized.
 - ListBucket allows listing objects inside a bucket.
@@ -549,21 +602,31 @@ s3:GetObject
 - These are separate permissions.
 - Granting one does not automatically grant the others.
 
-## Result
+### 🔹 Result
 
 The developer can download an authorized report if its object key is known, but cannot list all bucket contents.
 
 This behavior was verified both through simulation and later through actual S3 operations.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 9. Practical 07 — Prefix-Based IAM Policy Conditions
+<a id="section-09"></a>
 
-## Objective
+## 09. Practical 07 — Prefix-Based IAM Policy Conditions
+
+**Lab status:** 🟡 Simulation
+
+> [!NOTE]
+> Simulator results only; this conditional policy was not deployed to the live role.
+
+### 🎯 Objective
 
 Allow listing objects only under the reports prefix while preventing listing other prefixes.
 
-## Step 1 — Create conditional policy
+### 🔹 Step 1 — Create conditional policy
 
 File: `s3-conditional-policy.json`
 
@@ -592,16 +655,16 @@ File: `s3-conditional-policy.json`
 }
 ```
 
-## Understanding the new elements
+### 🔹 Understanding the new elements
 
-| Element | Purpose |
-|---|---|
-| Sid | Optional statement identifier |
-| Condition | Additional requirement for the statement to apply |
-| StringLike | String matching with wildcard support |
-| s3:prefix | Prefix supplied in an S3 listing request |
+| **Element** | **Purpose**                                       |
+| ----------- | ------------------------------------------------- |
+| Sid         | Optional statement identifier                     |
+| Condition   | Additional requirement for the statement to apply |
+| StringLike  | String matching with wildcard support             |
+| s3:prefix   | Prefix supplied in an S3 listing request          |
 
-## Step 2 — Simulate prefix-based access
+### 🔹 Step 2 — Simulate prefix-based access
 
 ```bash
 aws iam simulate-custom-policy \
@@ -616,7 +679,7 @@ Repeat the simulation using `private/` as the context value.
 
 Finally, repeat without supplying the context entries.
 
-## Permission evaluation flow
+### 🔹 Permission evaluation flow
 
 ```text
 ListBucket Request
@@ -641,13 +704,13 @@ Does Prefix Match reports/*?
  ALLOW   IMPLICIT DENY
 ```
 
-## Verified results
+### 🔹 Verified results
 
-| Requested prefix | Actual result |
-|---|---|
-| reports/ | allowed |
-| private/ | implicitDeny |
-| Missing prefix context | implicitDeny |
+| **Requested prefix**   | **Actual result** |
+| ---------------------- | ----------------- |
+| reports/               | allowed           |
+| private/               | implicitDeny      |
+| Missing prefix context | implicitDeny      |
 
 When the prefix context was omitted, the simulator reported:
 
@@ -660,21 +723,31 @@ When the prefix context was omitted, the simulator reported:
 }
 ```
 
-## Learning outcome
+### 💡 Learning outcome
 
 IAM conditions allow permissions to depend on request attributes rather than only actions and resources.
 
 This conditional policy was tested locally using the simulator and was not deployed to the live IAM role.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 10. Practical 08 — IP-Based Access Control
+<a id="section-10"></a>
 
-## Objective
+## 10. Practical 08 — IP-Based Access Control
+
+**Lab status:** 🟡 Simulation
+
+> [!NOTE]
+> Simulator results only; this conditional policy was not deployed to the live role.
+
+### 🎯 Objective
 
 Understand how AWS permissions can be restricted based on the source IP address of a request.
 
-## Real-world scenario
+### 🔹 Real-world scenario
 
 A company wants employees to download confidential reports only from an authorized office network.
 
@@ -700,7 +773,7 @@ Unauthorized Network
            DENIED
 ```
 
-## Create the IP-restricted policy
+### 🔹 Create the IP-restricted policy
 
 File: `s3-ip-policy.json`
 
@@ -723,7 +796,7 @@ File: `s3-ip-policy.json`
 }
 ```
 
-## Important concepts
+### 🔹 Important concepts
 
 - IpAddress is an IAM condition operator.
 - aws:SourceIp represents the source IP of a request where that context key is available.
@@ -731,7 +804,7 @@ File: `s3-ip-policy.json`
 - /24 represents a range of 256 IPv4 addresses.
 - Example IP addresses are used instead of actual personal network addresses.
 
-## Simulate authorized access
+### 🔹 Simulate authorized access
 
 ```bash
 aws iam simulate-custom-policy \
@@ -745,28 +818,35 @@ aws iam simulate-custom-policy \
 
 Repeat with `198.51.100.20` as the source IP.
 
-## Verified results
+### 🔹 Verified results
 
-| Source IP | Actual result |
-|---|---|
-| 203.0.113.10 | allowed |
-| 198.51.100.20 | implicitDeny |
+| **Source IP** | **Actual result** |
+| ------------- | ----------------- |
+| 203.0.113.10  | allowed           |
+| 198.51.100.20 | implicitDeny      |
 
-## Learning outcome
+### 💡 Learning outcome
 
 IAM policies can restrict access according to network conditions.
 
 **Lab limitation:** IP-based access was verified using the Policy Simulator only. Actual requests from two different networks were not tested.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 11. Practical 09 — Explicit Deny Overrides Allow
+<a id="section-11"></a>
 
-## Objective
+## 11. Practical 09 — Explicit Deny Overrides Allow
+
+**Lab status:** 🟡 Simulation
+
+### 🎯 Objective
 
 Understand IAM permission evaluation when both Allow and Deny statements match a request.
 
-## Create the policy
+### 🔹 Create the policy
 
 File: `s3-deny-policy.json`
 
@@ -790,82 +870,72 @@ File: `s3-deny-policy.json`
 }
 ```
 
-## Simplified permission evaluation
+### 🔹 Simplified permission evaluation
 
-```text
-AWS Request
-     |
-     v
-Applicable Explicit Deny?
-     |
- +---+---+
- |       |
-YES      NO
- |       |
-DENY     v
-     Applicable Allow?
-         |
-     +---+---+
-     |       |
-    YES      NO
-     |       |
-   ALLOW   IMPLICIT
-             DENY
+```mermaid
+flowchart TD
+ A[AWS request] --> B{Applicable explicit deny?}
+ B -->|Yes| C[Explicit deny]
+ B -->|No| D{Applicable allow?}
+ D -->|Yes| E[Allow]
+ D -->|No| F[Implicit deny]
+ classDef deny fill:#a61b29,color:#fff
+ classDef allow fill:#237a45,color:#fff
+ class C,F deny
+ class E allow
 ```
 
 This simplified diagram illustrates the fundamental decision rule. Actual AWS evaluation can also involve SCPs, permission boundaries, resource policies and session policies.
 
-## Test results
+### 🔹 Test results
 
-| Requested resource | Allow matches | Deny matches | Actual result |
-|---|---|---|---|
-| reports/report1.pdf | Yes | No | allowed |
-| private/employee.csv | Yes | Yes | explicitDeny |
+| **Requested resource** | **Allow matches** | **Deny matches** | **Actual result** |
+| ---------------------- | ----------------- | ---------------- | ----------------- |
+| reports/report1.pdf    | Yes               | No               | allowed           |
+| private/employee.csv   | Yes               | Yes              | explicitDeny      |
 
 Both resources were tested separately using the IAM Policy Simulator.
 
-## Important differences
+### 🔹 Important differences
 
-| Decision | Meaning |
-|---|---|
-| allowed | Permission is granted |
-| implicitDeny | No applicable permission grants access |
+| **Decision** | **Meaning**                                   |
+| ------------ | --------------------------------------------- |
+| allowed      | Permission is granted                         |
+| implicitDeny | No applicable permission grants access        |
 | explicitDeny | An applicable policy explicitly denies access |
 
-## Learning outcome
+### 💡 Learning outcome
 
 An applicable explicit deny takes precedence over an allow.
 
 This explains the earlier SCP-related AccessDenied error despite having AdministratorAccess.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 12. Practical 10 — Create a Restricted IAM Role
+<a id="section-12"></a>
 
-## Objective
+## 12. Practical 10 — Create a Restricted IAM Role
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Create an IAM role that can be temporarily assumed by the existing administrator identity but has restricted S3 permissions.
 
-## Architecture
+### 🏗️ Architecture
 
-```text
-AccountFullAccessRole
-         |
-         | sts:AssumeRole
-         v
-      Trust Policy
-         |
-         v
- aws30-s3-read-role
-         |
-         v
-    Permission Policy
-         |
-         v
-  Restricted S3 Access
+```mermaid
+flowchart LR
+ A[AccountFullAccessRole] -->|sts:AssumeRole| B[Trust policy]
+ B --> C[aws30-s3-read-role]
+ C --> D[Permission policy]
+ D --> E[Restricted S3 access]
 ```
 
-## Step 1 — Identify the existing IAM role ARN
+### 🔹 Step 1 — Identify the existing IAM role ARN
 
 ```bash
 aws iam get-role \
@@ -882,7 +952,7 @@ arn:aws:iam::<ACCOUNT_ID>:role/managed/AccountFullAccessRole
 
 An IAM role ARN is different from the ARN of an active STS assumed-role session.
 
-## Step 2 — Create a trust policy
+### 🔹 Step 2 — Create a trust policy
 
 File: `s3-role-trust-policy.json`
 
@@ -903,7 +973,7 @@ File: `s3-role-trust-policy.json`
 
 Replace the account ID and role ARN with the actual trusted IAM role in your account.
 
-## Step 3 — Create the restricted IAM role
+### 🔹 Step 3 — Create the restricted IAM role
 
 ```bash
 aws iam create-role \
@@ -912,7 +982,7 @@ aws iam create-role \
   --max-session-duration 3600
 ```
 
-## Step 4 — Attach the previously created permission policy
+### 🔹 Step 4 — Attach the previously created permission policy
 
 ```bash
 aws iam attach-role-policy \
@@ -920,69 +990,63 @@ aws iam attach-role-policy \
   --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/aws30-s3-read-policy
 ```
 
-## Step 5 — Verify attachment
+### 🔹 Step 5 — Verify attachment
 
 ```bash
 aws iam list-attached-role-policies \
   --role-name aws30-s3-read-role
 ```
 
-## Observed result
+### 📋 Observed result
 
 - Custom IAM role successfully created.
 - Trust policy configured.
 - Customer-managed permission policy successfully attached.
 - SCP did not prevent these operations.
 
-## Trust policy vs permission policy
+### 🔹 Trust policy vs permission policy
 
-| Trust policy | Permission policy |
-|---|---|
-| Defines who can assume the role | Defines what the role can do |
-| Uses Principal | Identity-based policy does not use Principal |
-| Uses sts:AssumeRole | Uses actions such as s3:GetObject |
-| Controls role assumption | Controls resource operations |
+| **Trust policy**                | **Permission policy**                        |
+| ------------------------------- | -------------------------------------------- |
+| Defines who can assume the role | Defines what the role can do                 |
+| Uses Principal                  | Identity-based policy does not use Principal |
+| Uses sts:AssumeRole             | Uses actions such as s3:GetObject            |
+| Controls role assumption        | Controls resource operations                 |
 
-## Learning outcome
+### 💡 Learning outcome
 
 IAM roles provide a secure mechanism for granting temporary access without creating permanent user credentials.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 13. Practical 11 — AWS STS AssumeRole
+<a id="section-13"></a>
 
-## Objective
+## 13. Practical 11 — AWS STS AssumeRole
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Use AWS Security Token Service to obtain temporary credentials for the restricted IAM role.
 
-## STS architecture
+### 🔹 STS architecture
 
-```text
-Existing Administrator Session
-             |
-             | AssumeRole Request
-             v
-          AWS STS
-             |
-             v
-Validate Trust and Authorization
-             |
-             v
-Generate Temporary Credentials
-             |
-             +--> AccessKeyId
-             |
-             +--> SecretAccessKey
-             |
-             +--> SessionToken
-             |
-             +--> Expiration
-             |
-             v
-Restricted IAM Role Session
+```mermaid
+flowchart TD
+ A[Administrator session] -->|AssumeRole| B[AWS STS]
+ B --> C[Validate trust and authorization]
+ C --> D[Temporary credentials]
+ D --> E[AccessKeyId]
+ D --> F[SecretAccessKey]
+ D --> G[SessionToken]
+ D --> H[Expiration]
+ E & F & G & H --> I[Restricted role session]
 ```
 
-## Step 1 — Assume the role
+### 🔹 Step 1 — Assume the role
 
 ```bash
 aws sts assume-role \
@@ -993,7 +1057,7 @@ aws sts assume-role \
   --output table
 ```
 
-## Observed result
+### 📋 Observed result
 
 - AssumeRole succeeded.
 - Temporary session was created.
@@ -1002,30 +1066,37 @@ aws sts assume-role \
 
 The query intentionally displays only non-secret information.
 
-## Step 2 — Understand temporary credentials
+### 🔹 Step 2 — Understand temporary credentials
 
-| Credential | Purpose |
-|---|---|
-| AccessKeyId | Identifies the temporary access key |
-| SecretAccessKey | Used to sign AWS API requests |
-| SessionToken | Identifies and validates the temporary session |
-| Expiration | Defines when the credentials expire |
+| **Credential**  | **Purpose**                                    |
+| --------------- | ---------------------------------------------- |
+| AccessKeyId     | Identifies the temporary access key            |
+| SecretAccessKey | Used to sign AWS API requests                  |
+| SessionToken    | Identifies and validates the temporary session |
+| Expiration      | Defines when the credentials expire            |
 
-## Important observation
+### 🔹 Important observation
 
 Calling AssumeRole does not automatically switch the terminal to the newly generated credentials.
 
 The credentials must be supplied to the AWS CLI or another AWS client.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 14. Practical 12 — Activate Temporary Credentials
+<a id="section-14"></a>
 
-## Objective
+## 14. Practical 12 — Activate Temporary Credentials
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Temporarily switch the AWS CLI from administrator permissions to restricted IAM role permissions.
 
-## Step 1 — Open a child Bash shell
+### 🔹 Step 1 — Open a child Bash shell
 
 ```bash
 bash
@@ -1033,7 +1104,7 @@ bash
 
 This isolates temporary environment variables from the original shell.
 
-## Step 2 — Generate and activate credentials
+### 🔹 Step 2 — Generate and activate credentials
 
 ```bash
 ACCOUNT_ID=$(aws sts get-caller-identity \
@@ -1060,20 +1131,20 @@ else
 fi
 ```
 
-## Step 3 — Verify the new identity
+### 🔹 Step 3 — Verify the new identity
 
 ```bash
 aws sts get-caller-identity
 ```
 
-## Observed result
+### 📋 Observed result
 
 ```text
 arn:aws:sts::<ACCOUNT_ID>:assumed-role/
 aws30-s3-read-role/s3-practical
 ```
 
-## Credential switching architecture
+### 🔹 Credential switching architecture
 
 ```text
 Parent Bash Shell
@@ -1096,14 +1167,14 @@ Original Parent Shell
 AccountFullAccessRole
 ```
 
-## Why use a child shell?
+### 🔹 Why use a child shell?
 
 - Protects the original terminal environment.
 - Avoids permanently changing AWS CLI configuration.
 - Allows easy restoration of the original identity.
 - Does not require storing credentials in a file.
 
-## Security precautions
+### 🔹 Security precautions
 
 - Never publish temporary credentials.
 - Never commit SecretAccessKey or SessionToken to GitHub.
@@ -1111,15 +1182,22 @@ AccountFullAccessRole
 - Avoid storing credentials in plaintext files.
 - Verify the current identity before performing operations.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 15. Practical 13 — Test Unauthorized AWS Operations
+<a id="section-15"></a>
 
-## Objective
+## 15. Practical 13 — Test Unauthorized AWS Operations
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Verify that the restricted IAM role cannot access services outside its permitted scope.
 
-## Commands
+### 🔹 Commands
 
 ```bash
 aws ec2 describe-instances
@@ -1129,17 +1207,17 @@ aws iam list-users
 aws s3 ls
 ```
 
-## Results
+### 🔹 Results
 
-| Operation | Required permission | Reported result |
-|---|---|---|
-| View EC2 instances | ec2:DescribeInstances | Denied |
-| List IAM users | iam:ListUsers | Denied |
-| List S3 buckets | s3:ListAllMyBuckets | Denied |
+| **Operation**      | **Required permission** | **Reported result** |
+| ------------------ | ----------------------- | ------------------- |
+| View EC2 instances | ec2:DescribeInstances   | Denied              |
+| List IAM users     | iam:ListUsers           | Denied              |
+| List S3 buckets    | s3:ListAllMyBuckets     | Denied              |
 
 The three errors were reported during the practical, although their exact error messages were not retained.
 
-## Permission architecture
+### 🔹 Permission architecture
 
 ```text
 Restricted IAM Role
@@ -1157,21 +1235,28 @@ Restricted IAM Role
                ALLOWED BY POLICY
 ```
 
-## Learning outcome
+### 💡 Learning outcome
 
 The restricted role does not inherit the administrator permissions of the identity that assumed it.
 
 AccessDenied is an expected successful outcome when testing unauthorized operations.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 16. Practical 14 — Create an Actual S3 Test Environment
+<a id="section-16"></a>
 
-## Objective
+## 16. Practical 14 — Create an Actual S3 Test Environment
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Create a real S3 bucket and sample objects to verify that IAM permissions are enforced during actual AWS operations.
 
-## Step 1 — Restore the administrator identity
+### 🔹 Step 1 — Restore the administrator identity
 
 ```bash
 exit
@@ -1181,7 +1266,7 @@ aws sts get-caller-identity
 
 Verify that the original administrator role is active.
 
-## Step 2 — Check region and existing buckets
+### 🔹 Step 2 — Check region and existing buckets
 
 ```bash
 aws configure get region
@@ -1197,7 +1282,7 @@ ap-southeast-2
 
 No existing buckets were listed before creating the lab bucket.
 
-## Step 3 — Create a unique S3 bucket
+### 🔹 Step 3 — Create a unique S3 bucket
 
 ```bash
 BUCKET="aws30-iam-lab-$(date +%s)"
@@ -1210,7 +1295,7 @@ aws s3api create-bucket \
 
 If the generated name is already taken, generate a different unique name.
 
-## Step 4 — Create sample files
+### 🔹 Step 4 — Create sample files
 
 ```bash
 echo "This is an authorized company report." > report.txt
@@ -1218,7 +1303,7 @@ echo "This is an authorized company report." > report.txt
 echo "This is confidential employee information." > employee.txt
 ```
 
-## Step 5 — Upload sample files
+### 🔹 Step 5 — Upload sample files
 
 ```bash
 aws s3 cp report.txt "s3://$BUCKET/reports/report.txt"
@@ -1226,21 +1311,21 @@ aws s3 cp report.txt "s3://$BUCKET/reports/report.txt"
 aws s3 cp employee.txt "s3://$BUCKET/private/employee.txt"
 ```
 
-## Step 6 — Verify uploaded objects
+### 🔹 Step 6 — Verify uploaded objects
 
 ```bash
 aws s3 ls "s3://$BUCKET/" --recursive
 ```
 
-## Observed result
+### 📋 Observed result
 
-| Object | Size |
-|---|---:|
-| reports/report.txt | 38 bytes |
+| **Object**           | **Size** |
+| -------------------- | -------- |
+| reports/report.txt   | 38 bytes |
 | private/employee.txt | 43 bytes |
-| Total | 81 bytes |
+| Total                | 81 bytes |
 
-## S3 architecture
+### 🔹 S3 architecture
 
 ```text
 Administrator Identity
@@ -1260,21 +1345,28 @@ Administrator Identity
                      43 bytes
 ```
 
-## Learning outcome
+### 💡 Learning outcome
 
 A real cloud environment allows us to verify whether simulated permissions are enforced by AWS services.
 
 Only dummy information was used, and no public access was enabled during the lab.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 17. Practical 15 — IAM Policy Versioning
+<a id="section-17"></a>
 
-## Objective
+## 17. Practical 15 — IAM Policy Versioning
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Update the existing IAM policy to reference the actual S3 bucket without deleting and recreating the policy.
 
-## Problem
+### 🔹 Problem
 
 The original policy referenced a hypothetical bucket.
 
@@ -1286,7 +1378,7 @@ The newly created bucket has a different name.
 
 Therefore, the existing permission policy must be updated.
 
-## Policy versioning architecture
+### 🔹 Policy versioning architecture
 
 ```text
 aws30-s3-read-role
@@ -1304,7 +1396,7 @@ Bucket      Bucket
 Inactive    Default
 ```
 
-## Step 1 — Create the updated policy
+### 🔹 Step 1 — Create the updated policy
 
 File: `s3-actual-read-policy.json`
 
@@ -1324,7 +1416,7 @@ File: `s3-actual-read-policy.json`
 
 Replace the bucket name with the actual bucket created in the previous step.
 
-## Step 2 — Create and activate a new policy version
+### 🔹 Step 2 — Create and activate a new policy version
 
 ```bash
 aws iam create-policy-version \
@@ -1333,21 +1425,21 @@ aws iam create-policy-version \
   --set-as-default
 ```
 
-## Step 3 — Verify policy versions
+### 🔹 Step 3 — Verify policy versions
 
 ```bash
 aws iam list-policy-versions \
   --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/aws30-s3-read-policy
 ```
 
-## Observed result
+### 📋 Observed result
 
-| Version | Default | Description |
-|---|---|---|
-| v1 | False | Original hypothetical bucket |
-| v2 | True | Actual S3 bucket |
+| **Version** | **Default** | **Description**              |
+| ----------- | ----------- | ---------------------------- |
+| v1          | False       | Original hypothetical bucket |
+| v2          | True        | Actual S3 bucket             |
 
-## Important concepts
+### 🔹 Important concepts
 
 - Customer-managed IAM policies support up to five versions.
 - Only the default version is used for permission evaluation.
@@ -1355,19 +1447,26 @@ aws iam list-policy-versions \
 - Older versions can be retained for rollback.
 - IAM updates may require a short propagation period.
 
-## Learning outcome
+### 💡 Learning outcome
 
 Policy versioning enables controlled permission updates without recreating IAM roles or policy attachments.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 18. Practical 16 — Live S3 Permission Enforcement
+<a id="section-18"></a>
 
-## Objective
+## 18. Practical 16 — Live S3 Permission Enforcement
+
+**Lab status:** 🟢 Completed
+
+### 🎯 Objective
 
 Verify that the restricted IAM role can perform only the operations explicitly granted by its permission policy.
 
-## Step 1 — Assume the restricted role again
+### 🔹 Step 1 — Assume the restricted role again
 
 Repeat the temporary credential activation process from Practical 12.
 
@@ -1387,7 +1486,7 @@ assumed-role/aws30-s3-read-role/
 
 Set the actual bucket name again inside the child shell.
 
-## Test 1 — Download authorized report
+### 🔹 Test 1 — Download authorized report
 
 ```bash
 aws s3 cp \
@@ -1409,7 +1508,7 @@ This is an authorized company report.
 
 Status: SUCCESS — Access allowed.
 
-## Test 2 — Download unauthorized employee file
+### 🔹 Test 2 — Download unauthorized employee file
 
 ```bash
 aws s3 cp \
@@ -1428,7 +1527,7 @@ Status: SUCCESS — Unauthorized access denied.
 
 The AWS CLI can perform a HeadObject request before downloading an object. This request also requires appropriate object-read authorization.
 
-## Test 3 — Upload unauthorized object
+### 🔹 Test 3 — Upload unauthorized object
 
 ```bash
 aws s3 cp report.txt \
@@ -1446,7 +1545,7 @@ the s3:PutObject action.
 
 Status: SUCCESS — Upload denied.
 
-## Test 4 — List bucket objects
+### 🔹 Test 4 — List bucket objects
 
 ```bash
 aws s3 ls "s3://$BUCKET/"
@@ -1463,7 +1562,7 @@ the s3:ListBucket action.
 
 Status: SUCCESS — Listing denied.
 
-## Test 5 — Delete an object
+### 🔹 Test 5 — Delete an object
 
 ```bash
 aws s3api delete-object \
@@ -1484,75 +1583,46 @@ Status: SUCCESS — Deletion denied.
 
 A nonexistent test object was deliberately selected to avoid accidentally deleting the authorized report.
 
-## Final live test results
+### 🔹 Final live test results
 
-| Test | Expected | Actual | Status |
-|---|---|---|---|
-| Read authorized report | Allow | Allowed | PASS |
-| Read private file | Deny | 403 Forbidden | PASS |
-| Upload object | Deny | AccessDenied | PASS |
-| List objects | Deny | AccessDenied | PASS |
-| Delete object | Deny | AccessDenied | PASS |
+| **Test**               | **Expected** | **Actual**    | **Status** |
+| ---------------------- | ------------ | ------------- | ---------- |
+| Read authorized report | Allow        | Allowed       | PASS       |
+| Read private file      | Deny         | 403 Forbidden | PASS       |
+| Upload object          | Deny         | AccessDenied  | PASS       |
+| List objects           | Deny         | AccessDenied  | PASS       |
+| Delete object          | Deny         | AccessDenied  | PASS       |
 
 **Total tests passed: 5/5**
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 19. Final Implemented Architecture
+<a id="section-19"></a>
 
-```text
-+----------------------------------+
-| Ubuntu Terminal                  |
-| AWS CLI                          |
-+----------------+-----------------+
-                 |
-                 v
-+----------------------------------+
-| AccountFullAccessRole            |
-| AdministratorAccess              |
-| Subject to SCP restrictions      |
-+----------------+-----------------+
-                 |
-                 | sts:AssumeRole
-                 v
-+----------------------------------+
-| AWS Security Token Service       |
-| Temporary Credentials            |
-| Session Duration: 1 Hour         |
-+----------------+-----------------+
-                 |
-                 v
-+----------------------------------+
-| aws30-s3-read-role               |
-| Restricted IAM Role              |
-+----------------+-----------------+
-                 |
-                 v
-+----------------------------------+
-| aws30-s3-read-policy             |
-| Customer-Managed Policy          |
-| Version 2 - Default              |
-| Action: s3:GetObject             |
-| Resource: reports/*              |
-+----------------+-----------------+
-                 |
-                 v
-+----------------------------------+
-| Amazon S3 Test Bucket            |
-|                                  |
-| reports/report.txt               |
-|       READ ALLOWED               |
-|                                  |
-| private/employee.txt             |
-|       READ DENIED                |
-|                                  |
-| Upload Objects       DENIED      |
-| List Objects         DENIED      |
-| Delete Objects       DENIED      |
-+----------------------------------+
+## 19. Final Implemented Architecture
+
+**Lab status:** 🟢 Completed
+
+```mermaid
+flowchart TD
+ A[Ubuntu / AWS CLI] --> B[AccountFullAccessRole: AdministratorAccess subject to SCP]
+ B -->|sts:AssumeRole| C[STS: temporary credentials, 1 hour]
+ C --> D[aws30-s3-read-role]
+ D --> E[aws30-s3-read-policy v2: GetObject reports/*]
+ E --> F[Amazon S3 test bucket]
+ F --> G[reports/report.txt: Read allowed]
+ F --> H[private/employee.txt: Read denied]
+ F --> I[Upload, list and delete denied]
+ classDef allow fill:#237a45,color:#fff
+ classDef deny fill:#a61b29,color:#fff
+ class G allow
+ class H,I deny
 ```
 
-## Complete request execution flow
+### 🔹 Complete request execution flow
 
 ```text
 Developer Request
@@ -1583,48 +1653,37 @@ Perform   Return
 Request   AccessDenied
 ```
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 20. Practical 17 — Resource Cleanup
+<a id="section-20"></a>
 
-## Objective
+## 20. Practical 17 — Resource Cleanup
+
+**Lab status:** 🟢 Completed
+
+> [!CAUTION]
+> Before running deletion commands, verify the account, active identity and exact lab bucket name. Replace placeholders before executing commands.
+
+### 🎯 Objective
 
 Remove all temporary AWS resources created during the lab to prevent unnecessary charges and unused permissions.
 
-## Cleanup workflow
+### 🔹 Cleanup workflow
 
-```text
-Exit Restricted Bash Shell
-           |
-           v
-Restore Administrator Identity
-           |
-           v
-Delete S3 Sample Objects
-           |
-           v
-Delete S3 Test Bucket
-           |
-           v
-Detach IAM Permission Policy
-           |
-           v
-Delete Custom IAM Role
-           |
-           v
-Delete Non-Default Policy Version
-           |
-           v
-Delete Customer-Managed Policy
-           |
-           v
-Verify Resources Removed
-           |
-           v
-Cleanup Completed
+```mermaid
+flowchart TD
+ A[Exit restricted shell] --> B[Verify administrator identity]
+ B --> C[Delete sample objects and bucket]
+ C --> D[Detach policy and delete custom role]
+ D --> E[Delete non-default policy version]
+ E --> F[Delete customer-managed policy]
+ F --> G[Verify resources removed]
 ```
 
-## Step 1 — Restore administrator identity
+### 🔹 Step 1 — Restore administrator identity
 
 ```bash
 exit
@@ -1632,7 +1691,7 @@ exit
 aws sts get-caller-identity
 ```
 
-## Step 2 — Delete S3 objects and bucket
+### 🔹 Step 2 — Delete S3 objects and bucket
 
 Ensure the bucket variable refers only to the bucket created for this lab.
 
@@ -1644,7 +1703,7 @@ aws s3 rm "s3://$BUCKET/private/employee.txt"
 aws s3 rb "s3://$BUCKET"
 ```
 
-## Step 3 — Detach IAM policy
+### 🔹 Step 3 — Detach IAM policy
 
 ```bash
 aws iam detach-role-policy \
@@ -1652,14 +1711,14 @@ aws iam detach-role-policy \
   --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/aws30-s3-read-policy
 ```
 
-## Step 4 — Delete IAM role
+### 🔹 Step 4 — Delete IAM role
 
 ```bash
 aws iam delete-role \
   --role-name aws30-s3-read-role
 ```
 
-## Step 5 — Delete non-default policy version
+### 🔹 Step 5 — Delete non-default policy version
 
 ```bash
 aws iam delete-policy-version \
@@ -1667,14 +1726,14 @@ aws iam delete-policy-version \
   --version-id v1
 ```
 
-## Step 6 — Delete IAM policy
+### 🔹 Step 6 — Delete IAM policy
 
 ```bash
 aws iam delete-policy \
   --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/aws30-s3-read-policy
 ```
 
-## Step 7 — Verify cleanup
+### 🔹 Step 7 — Verify cleanup
 
 ```bash
 aws s3 ls
@@ -1705,110 +1764,102 @@ Actual result:
 []
 ```
 
-## Final cleanup status
+### 🔹 Final cleanup status
 
-| Resource | Status |
-|---|---|
-| S3 sample objects | Deleted |
-| S3 test bucket | Deleted |
-| IAM role | Deleted |
-| Customer-managed policy | Deleted |
-| IAM policy versions | Deleted |
-| Restricted terminal session | Exited |
-| Administrator session | Restored |
-| Local policy files | Retained |
+| **Resource**                | **Status** |
+| --------------------------- | ---------- |
+| S3 sample objects           | Deleted    |
+| S3 test bucket              | Deleted    |
+| IAM role                    | Deleted    |
+| Customer-managed policy     | Deleted    |
+| IAM policy versions         | Deleted    |
+| Restricted terminal session | Exited     |
+| Administrator session       | Restored   |
+| Local policy files          | Retained   |
 
 All resources created specifically for this lab were removed.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 21. Errors Encountered and Troubleshooting
+<a id="section-21"></a>
 
-| Error or observation | Cause or interpretation | Solution |
-|---|---|---|
-| IAM CreateGroup AccessDenied | Explicit deny in SCP | Adapted lab to use IAM roles |
-| Simulator InvalidInput | Initial policy input format failed | Passed JSON content using command substitution |
-| Unexpected aggregate simulator result | Multiple-resource evaluation did not produce expected individual results | Tested each resource separately |
-| MissingContextValues | Required condition context not supplied | Supplied s3:prefix or aws:SourceIp |
-| EC2 UnauthorizedOperation | Expected missing EC2 permission | Confirmed restricted access behavior |
-| S3 HeadObject 403 | Unauthorized object access | Retained intended least-privilege restriction |
-| PutObject AccessDenied | Missing upload permission | Expected behavior |
-| ListBucket AccessDenied | Missing bucket-listing permission | Expected behavior |
-| DeleteObject AccessDenied | Missing deletion permission | Expected behavior |
-| MaxSessionDuration displayed None during role creation | Creation response did not contain the queried value | Later verified successful one-hour STS session |
+## 21. Errors Encountered and Troubleshooting
 
-## General AccessDenied troubleshooting workflow
+| **Error or observation**                               | **Cause or interpretation**                                              | **Solution**                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------- |
+| IAM CreateGroup AccessDenied                           | Explicit deny in SCP                                                     | Adapted lab to use IAM roles                   |
+| Simulator InvalidInput                                 | Initial policy input format failed                                       | Passed JSON content using command substitution |
+| Unexpected aggregate simulator result                  | Multiple-resource evaluation did not produce expected individual results | Tested each resource separately                |
+| MissingContextValues                                   | Required condition context not supplied                                  | Supplied s3:prefix or aws:SourceIp             |
+| EC2 UnauthorizedOperation                              | Expected missing EC2 permission                                          | Confirmed restricted access behavior           |
+| S3 HeadObject 403                                      | Unauthorized object access                                               | Retained intended least-privilege restriction  |
+| PutObject AccessDenied                                 | Missing upload permission                                                | Expected behavior                              |
+| ListBucket AccessDenied                                | Missing bucket-listing permission                                        | Expected behavior                              |
+| DeleteObject AccessDenied                              | Missing deletion permission                                              | Expected behavior                              |
+| MaxSessionDuration displayed None during role creation | Creation response did not contain the queried value                      | Later verified successful one-hour STS session |
 
-```text
-AccessDenied Error
-        |
-        v
-Verify Current Identity
-        |
-        v
-Identify Requested IAM Action
-        |
-        v
-Identify Target Resource ARN
-        |
-        v
-Check Identity-Based Policies
-        |
-        v
-Check Resource-Based Policies
-        |
-        v
-Check Conditions and Explicit Deny
-        |
-        v
-Check SCP, Permission Boundary
-and Session Policy if Applicable
-        |
-        v
-Use Policy Simulator Where Suitable
-        |
-        v
-Apply Minimum Required Correction
-        |
-        v
-Retest
+### 🔹 General AccessDenied troubleshooting workflow
+
+```mermaid
+flowchart TD
+ A[AccessDenied] --> B[Verify current identity]
+ B --> C[Identify action and resource ARN]
+ C --> D[Check identity and resource policies]
+ D --> E[Check conditions and explicit deny]
+ E --> F[Check SCP, boundary and session policy]
+ F --> G[Simulate where suitable]
+ G --> H[Apply minimum correction]
+ H --> I[Retest]
 ```
 
 Never solve every permission error by blindly attaching AdministratorAccess.
 
----
 
-# 22. Important AWS CLI Commands — Quick Revision
-
-| Command | Purpose |
-|---|---|
-| aws sts get-caller-identity | Verify current AWS identity |
-| aws iam list-users | List IAM users |
-| aws iam list-groups | List IAM groups |
-| aws iam list-roles | List IAM roles |
-| aws iam get-role | Inspect IAM role |
-| aws iam list-attached-role-policies | View role policy attachments |
-| aws organizations describe-organization | Inspect organization information |
-| aws iam create-policy | Create customer-managed policy |
-| aws iam simulate-custom-policy | Simulate IAM permissions |
-| aws iam create-role | Create IAM role |
-| aws iam attach-role-policy | Attach permission policy |
-| aws sts assume-role | Obtain temporary role credentials |
-| aws iam create-policy-version | Update managed policy |
-| aws iam list-policy-versions | Inspect policy versions |
-| aws s3api create-bucket | Create S3 bucket |
-| aws s3 cp | Upload or download objects |
-| aws s3 ls | List buckets or objects |
-| aws s3 rm | Delete objects |
-| aws s3 rb | Delete empty bucket |
-| aws iam detach-role-policy | Detach managed policy |
-| aws iam delete-role | Delete IAM role |
-| aws iam delete-policy-version | Delete non-default policy version |
-| aws iam delete-policy | Delete managed policy |
+[↑ Back to contents](#contents)
 
 ---
 
-# 23. Practical Files Created
+<a id="section-22"></a>
+
+## 22. Important AWS CLI Commands — Quick Revision
+
+| **Command**                             | **Purpose**                       |
+| --------------------------------------- | --------------------------------- |
+| aws sts get-caller-identity             | Verify current AWS identity       |
+| aws iam list-users                      | List IAM users                    |
+| aws iam list-groups                     | List IAM groups                   |
+| aws iam list-roles                      | List IAM roles                    |
+| aws iam get-role                        | Inspect IAM role                  |
+| aws iam list-attached-role-policies     | View role policy attachments      |
+| aws organizations describe-organization | Inspect organization information  |
+| aws iam create-policy                   | Create customer-managed policy    |
+| aws iam simulate-custom-policy          | Simulate IAM permissions          |
+| aws iam create-role                     | Create IAM role                   |
+| aws iam attach-role-policy              | Attach permission policy          |
+| aws sts assume-role                     | Obtain temporary role credentials |
+| aws iam create-policy-version           | Update managed policy             |
+| aws iam list-policy-versions            | Inspect policy versions           |
+| aws s3api create-bucket                 | Create S3 bucket                  |
+| aws s3 cp                               | Upload or download objects        |
+| aws s3 ls                               | List buckets or objects           |
+| aws s3 rm                               | Delete objects                    |
+| aws s3 rb                               | Delete empty bucket               |
+| aws iam detach-role-policy              | Detach managed policy             |
+| aws iam delete-role                     | Delete IAM role                   |
+| aws iam delete-policy-version           | Delete non-default policy version |
+| aws iam delete-policy                   | Delete managed policy             |
+
+
+[↑ Back to contents](#contents)
+
+---
+
+<a id="section-23"></a>
+
+## 23. Practical Files Created
 
 ```text
 IAM Practical Files
@@ -1832,37 +1883,42 @@ IAM Practical Files
 +-- downloaded-report.txt
 ```
 
-## Policy file purposes
+### 🔹 Policy file purposes
 
-| File | Purpose |
-|---|---|
-| s3-read-policy.json | Original least-privilege permission policy |
-| s3-conditional-policy.json | Prefix-based conditions |
-| s3-ip-policy.json | Source IP-based conditions |
-| s3-deny-policy.json | Explicit deny demonstration |
-| s3-role-trust-policy.json | Defines trusted IAM role |
-| s3-actual-read-policy.json | Updated policy for actual S3 bucket |
+| **File**                   | **Purpose**                                |
+| -------------------------- | ------------------------------------------ |
+| s3-read-policy.json        | Original least-privilege permission policy |
+| s3-conditional-policy.json | Prefix-based conditions                    |
+| s3-ip-policy.json          | Source IP-based conditions                 |
+| s3-deny-policy.json        | Explicit deny demonstration                |
+| s3-role-trust-policy.json  | Defines trusted IAM role                   |
+| s3-actual-read-policy.json | Updated policy for actual S3 bucket        |
 
 Account-specific identifiers should be replaced with placeholders before publishing these files.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 24. Cost and Security Considerations
+<a id="section-24"></a>
 
-| Resource | Usage |
-|---|---|
-| IAM roles | No additional IAM charge |
-| IAM policies | No additional IAM charge |
-| AWS STS | No additional STS charge |
-| S3 storage | 81 bytes during lab |
-| S3 requests | Small number of requests |
-| EC2 instances | None created |
-| Permanent access keys | None created |
-| Remaining lab resources | None |
+## 24. Cost and Security Considerations
+
+| **Resource**            | **Usage**                |
+| ----------------------- | ------------------------ |
+| IAM roles               | No additional IAM charge |
+| IAM policies            | No additional IAM charge |
+| AWS STS                 | No additional STS charge |
+| S3 storage              | 81 bytes during lab      |
+| S3 requests             | Small number of requests |
+| EC2 instances           | None created             |
+| Permanent access keys   | None created             |
+| Remaining lab resources | None                     |
 
 Actual AWS billing was not checked. S3 requests and storage may consume credits or incur negligible charges.
 
-## Security practices followed
+### 🔹 Security practices followed
 
 - Used temporary STS credentials.
 - Applied least-privilege permissions.
@@ -1874,11 +1930,16 @@ Actual AWS billing was not checked. S3 requests and storage may consume credits 
 - Cleaned up temporary cloud resources.
 - Retained only local learning files.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 25. Practical Completion Checklist
+<a id="section-25"></a>
 
-## Completed practicals
+## 25. Practical Completion Checklist
+
+### 🔹 Completed practicals
 
 - [x] AWS CLI authentication verification
 - [x] Explore IAM users, groups and roles
@@ -1916,7 +1977,7 @@ Actual AWS billing was not checked. S3 requests and storage may consume credits 
 - [x] Delete AWS lab resources
 - [x] Verify resource cleanup
 
-## Remaining advanced practicals
+### 🔹 Remaining advanced practicals
 
 - [ ] Actual IP-restricted S3 testing across different networks
 - [ ] Create EC2 service role
@@ -1927,7 +1988,7 @@ Actual AWS billing was not checked. S3 requests and storage may consume credits 
 - [ ] Cross-account role assumption, if a suitable second account is available
 - [ ] Publish GitHub documentation
 
-## Account-specific limitations
+### 🔹 Account-specific limitations
 
 Conventional IAM group creation was blocked by the organization's SCP. No IAM user was created during the adapted lab.
 
@@ -1935,9 +1996,14 @@ The least-privilege access-control objective was achieved using a restricted IAM
 
 Prefix-based and IP-based conditional policies were tested through simulation, not deployed to the live role.
 
+
+[↑ Back to contents](#contents)
+
 ---
 
-# 26. Final Learning Outcome
+<a id="section-26"></a>
+
+## 26. Final Learning Outcome
 
 After completing this practical, I implemented a working AWS IAM least-privilege access-control system using customer-managed policies, IAM roles and AWS STS temporary credentials.
 
@@ -1945,15 +2011,17 @@ I successfully verified that a restricted IAM role could download an authorized 
 
 I also gained practical experience in troubleshooting AWS AccessDenied errors, understanding SCP restrictions, simulating IAM permissions, updating policies through versioning and securely cleaning up cloud resources.
 
-## Final practical results
+### 🔹 Final practical results
 
-| Metric | Result |
-|---|---|
-| Live S3 permission tests | 5/5 passed |
-| IAM policy versions created | 2 |
-| Permanent access keys created | 0 |
-| EC2 instances created | 0 |
-| Remaining lab cloud resources | 0 |
-| Core IAM least-privilege implementation | Completed |
+| **Metric**                              | **Result** |
+| --------------------------------------- | ---------- |
+| Live S3 permission tests                | 5/5 passed |
+| IAM policy versions created             | 2          |
+| Permanent access keys created           | 0          |
+| EC2 instances created                   | 0          |
+| Remaining lab cloud resources           | 0          |
+| Core IAM least-privilege implementation | Completed  |
 
 **Status: Core IAM practical successfully completed. Advanced IAM practicals remain pending.**
+
+[↑ Back to contents](#contents)
